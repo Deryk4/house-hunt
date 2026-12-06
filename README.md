@@ -1,16 +1,140 @@
-# React + Vite
+# House Hunt
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Find your place. Feel at home.
 
-Currently, two official plugins are available:
+House Hunt is a student accommodation marketplace designed to connect students with landlords offering available rental rooms near university campuses.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The platform aims to simplify the process of finding student housing by providing searchable property listings, accommodation details, landlord contacts and booking requests.
 
-## React Compiler
+## Project Objectives
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Help students find affordable accommodation near their campuses.
+- Give landlords a platform to advertise available rooms.
+- Make property availability easier to manage.
+- Simplify communication between students and landlords.
+- Reduce the uncertainty associated with finding student accommodation.
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Student Features
+- Browse available accommodation.
+- Search properties by location.
+- Filter listings by price and room type.
+- View individual property details.
+- View property photographs.
+- Access landlord contact information.
+- Request accommodation bookings.
+
+### Landlord Features
+- Manage property listings.
+- Update room availability.
+- Receive and manage booking requests.
+
+*Landlord management features are planned for future development.*
+
+## Technology Stack
+
+**Frontend**
+- React.js
+- JavaScript
+- CSS
+- Vite
+
+**Backend (Planned)**
+- Java
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+
+**Database (Planned)**
+- PostgreSQL
+
+**Version Control**
+- Git
+- GitHub
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+Clone the repository:
+git clone https://github.com/Deryk4/house-hunt.git
+
+Navigate into the project directory:
+cd house-hunt
+
+
+Install dependencies:
+npm install
+
+
+Start the development server:
+npm run dev
+
+
+Open the local development URL displayed in your terminal.
+
+##  Project Structure
+house-hunt/
+│
+├── public/
+│   └── images/
+│
+├── src/
+│   ├── components/
+│   │   └── PropertyCard.jsx
+│   │
+│   ├── pages/
+│   │   └── PropertyDetails.jsx
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+└── README.md
+
+
+## Development Roadmap
+
+- [x] Initial React application setup
+- [x] Homepage and navigation
+- [x] Property listing cards
+- [x] Property search and filtering
+- [x] Individual property details
+- [x] Property photographs
+- [x] Landlord contact information
+- [x] Dark interface styling
+- [ ] Student registration and authentication
+- [ ] Booking request system
+- [ ] Landlord dashboard
+- [ ] Property management
+- [ ] Spring Boot REST API
+- [ ] PostgreSQL integration
+- [ ] Email notifications
+- [ ] Landlord verification
+
+##  Project Vision
+
+House Hunt aims to make student accommodation discovery more accessible, transparent and reliable.
+
+The initial pilot will focus on a university campus area, bringing together verified landlords and students looking for accommodation.
+
+## Developer
+
+**Deryk.Tech**
+
+GitHub: [@Deryk4](https://github.com/Deryk4)
+
+---
+
+*House Hunt — Find your place. Feel at home.*
