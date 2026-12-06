@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import './App.css';
 import PropertyCard from './components/PropertyCard';
-import { Routes, Route } from 'react-router-dom';
+import { Link, Routes, Route } from 'react-router-dom';
 import PropertyDetails from './pages/PropertyDetails';
+import MyBookings from './pages/MyBookings';
+import LandlordDashboard from './pages/LandlordDashboard';
+import { getProperties } from './data/properties';
+import AddProperty from './pages/AddProperty';
+import LandlordRegistration from './pages/LandlordRegistration';
+import AdminDashboard from './pages/AdminDashboard';
 
 function HomePage() {
   const [location, setLocation] = useState('');
@@ -11,36 +17,8 @@ function HomePage() {
   const [roomType, setRoomType] = useState(''); 
   const [searchSubmitted, setSearchSubmitted] = useState(false);
 
+  const properties = getProperties();
 
-  const properties = [
-  {
-    id: 1,
-    title: 'Modern Bedsitter',
-    location: 'Milimani',
-    price: 5000,
-    roomType: 'Bedsitter',
-    availableRooms: 3,
-    image: '/images/bedsitter-exterior.webp'
-  },
-  {
-    id: 2,
-    title: 'Affordable Single Room',
-    location: 'Kanyakwar',
-    price: 3500,
-    roomType: 'Single Room',
-    availableRooms: 5,
-    image: '/images/student-bedroom.webp'
-  },
-  {
-    id: 3,
-    title: 'Spacious One Bedroom',
-    location: 'Kisumu CBD',
-    price: 8500,
-    roomType: 'One Bedroom',
-    availableRooms: 2,
-    image: '/images/apartment-exterior.webp'
-  }
-];
   const filteredProperties = properties.filter((property) => {
 
   const matchesLocation =
@@ -70,9 +48,10 @@ function HomePage() {
         <h2 className="logo">House Hunt</h2>
 
         <div className="nav-links">
-          <a href="#">Home</a>
-          <a href="#">Browse Houses</a>
-          <a href="#">About</a>
+          <Link to="/">Home</Link>
+          <a href="#properties">Browse Houses</a>
+          <a href="#about">About</a>
+          <Link to="/my-bookings">My Bookings</Link>
           <a href="#">Login</a>
         </div>
 
@@ -200,8 +179,15 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/properties/:id" element={<PropertyDetails />} />
+      <Route path="/my-bookings" element={<MyBookings />} />
+      <Route path="/landlord-dashboard" element={<LandlordDashboard />} />
+      <Route path="/add-property" element={<AddProperty />} /> 
+      <Route
+        path="/landlord-registration"
+        element={<LandlordRegistration />}
+      />  
+      <Route path="/admin-dashboard" element={<AdminDashboard />} /> 
     </Routes>
   );
 }
-
 export default App;

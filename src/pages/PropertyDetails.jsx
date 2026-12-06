@@ -1,44 +1,52 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { getProperties } from '../data/properties';
 
 function PropertyDetails() {
   const { id } = useParams();
 
-  const properties = [
-    {
-      id: 1,
-      title: 'Modern Bedsitter',
-      location: 'Milimani',
-      price: 5000,
-      roomType: 'Bedsitter',
-      availableRooms: 3,
-      image: '/images/bedsitter-exterior.webp',
-      description: 'A comfortable and affordable bedsitter suitable for students.'
-    },
-    {
-      id: 2,
-      title: 'Affordable Single Room',
-      location: 'Kanyakwar',
-      price: 3500,
-      roomType: 'Single Room',
-      availableRooms: 5,
-      image: '/images/student-bedroom.webp',
-      description: 'An affordable single room with essential student amenities.'
-    },
-    {
-      id: 3,
-      title: 'Spacious One Bedroom',
-      location: 'Kisumu CBD',
-      price: 8500,
-      roomType: 'One Bedroom',
-      availableRooms: 2,
-      image: '/images/apartment-exterior.webp',
-      description: 'A spacious one-bedroom apartment with a comfortable living area.'
-    }
-  ];
+  const properties = getProperties();
 
   const property = properties.find(
     (item) => item.id === Number(id)
   );
+
+  const [studentName, setStudentName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [moveInDate, setMoveInDate] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [requestId, setRequestId] = useState('');
+
+  function handleBooking(event) {
+  event.preventDefault();
+
+  const bookingRequest = {
+    id: Date.now(),
+    propertyId: property.id,
+    propertyTitle: property.title,
+    studentName: studentName,
+    phone: phone,
+    moveInDate: moveInDate,
+    message: message,
+    status: 'Pending',
+    createdAt: new Date().toISOString()
+  };
+
+  const existingRequests = JSON.parse(
+    localStorage.getItem('bookingRequests') || '[]'
+  );
+
+  existingRequests.push(bookingRequest);
+
+  localStorage.setItem(
+    'bookingRequests',
+    JSON.stringify(existingRequests)
+  );
+
+  setRequestId(bookingRequest.id);
+  setSubmitted(true);
+}
 
   if (!property) {
     return <h1>Property not found</h1>;
@@ -78,24 +86,101 @@ function PropertyDetails() {
 
         <h3>Landlord Information</h3>
 
-        <p>
-            <strong>Name:</strong> {property.landlordName}
-        </p>
+        <p><strong>Name:</strong> {property.landlordName}</p>
 
-        <p>
-            <strong>Phone:</strong> {property.landlordPhone}
-        </p>
+        <p><strong>Phone:</strong> {property.landlordPhone}</p>
 
         <a
-            href={`tel:${property.landlordPhone}`}
-            className="contact-landlord-btn"
+          href={`tel:${property.landlordPhone}`}
+          className="contact-landlord-btn"
         >
-            Contact Landlord
+          Contact Landlord
         </a>
 
-        <button>Request Booking</button>
+      </div>
 
-        </div>
+      <div className="booking-section">
+
+        <h2>Request This Room</h2>
+
+        {submitted ? (
+
+          <div className="booking-success">
+            <h3>Booking Request Submitted!</h3>
+
+            <p>Thank you, {studentName}.</p>
+
+            <hr />
+
+            <h4>Booking Summary</h4>
+
+            <p><strong>Property:</strong> {property.title}</p>
+
+            <p><strong>Location:</strong> {property.location}</p>
+
+            <p><strong>Monthly Rent:</strong> Ksh {property.price.toLocaleString()}</p>
+
+            <p><strong>Phone:</strong> {phone}</p>
+
+            <p><strong>Move-in Date:</strong> {moveInDate}</p>
+
+            <p><strong>Message:</strong> {message || 'No additional message'}</p>
+
+            <p><strong>Status:</strong> Pending</p>
+          </div>
+
+        ) : (
+
+          <form onSubmit={handleBooking}>
+
+            <label>Full Name</label>
+
+            <input
+              type="text"
+              value={studentName}
+              onChange={(event) => setStudentName(event.target.value)}
+              placeholder="Enter your full name"
+              required
+            />
+
+            <label>Phone Number</label>
+
+            <input
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder="e.g. 0712345678"
+              required
+            />
+
+            <label>Preferred Move-in Date</label>
+
+            <input
+              type="date"
+              value={moveInDate}
+              onChange={(event) => setMoveInDate(event.target.value)}
+              min={new Date().toISOString().split('T')[0]}
+              required
+            />
+
+            <label>Message to Landlord</label>
+
+            <textarea
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder="Tell the landlord anything important..."
+              rows="4"
+            />
+
+            <button type="submit">
+              Submit Booking Request
+            </button>
+
+          </form>
+
+        )}
+
+      </div>
 
     </div>
   );
