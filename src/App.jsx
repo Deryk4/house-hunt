@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import PropertyCard from './components/PropertyCard';
 import { Link, Routes, Route } from 'react-router-dom';
 import PropertyDetails from './pages/PropertyDetails';
 import MyBookings from './pages/MyBookings';
 import LandlordDashboard from './pages/LandlordDashboard';
-import { getProperties } from './data/properties';
+import { getApprovedProperties } from './data/properties';
 import AddProperty from './pages/AddProperty';
 import LandlordRegistration from './pages/LandlordRegistration';
+import { getPropertyImages } from './data/imageStorage';
 import AdminDashboard from './pages/AdminDashboard';
 
 function HomePage() {
@@ -16,8 +17,46 @@ function HomePage() {
   const [maxPrice, setMaxPrice] = useState('');
   const [roomType, setRoomType] = useState(''); 
   const [searchSubmitted, setSearchSubmitted] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
 
-  const properties = getProperties();
+  const [properties, setProperties] = useState([]);
+  useEffect(() => {
+  let active = true;
+  const imageUrls = [];
+
+  async function loadProperties() {
+    const approvedProperties = getApprovedProperties();
+
+    const propertiesWithImages = await Promise.all(
+      approvedProperties.map(async (property) => {
+        const images = await getPropertyImages(property.id);
+
+        const imagePaths = images.map((file) => {
+          const imageUrl = URL.createObjectURL(file);
+          imageUrls.push(imageUrl);
+          return imageUrl;
+        });
+
+        return {
+          ...property,
+          image: imagePaths[0] || null,
+          images: imagePaths,
+        };
+      })
+    );
+
+    if (active) {
+      setProperties(propertiesWithImages);
+    }
+  }
+
+  loadProperties();
+
+  return () => {
+    active = false;
+    imageUrls.forEach((url) => URL.revokeObjectURL(url));
+  };
+}, []);
 
   const filteredProperties = properties.filter((property) => {
 
@@ -74,61 +113,112 @@ function HomePage() {
 
       {/* Search Section */}
       <section className="search-section">
+        {/* SEARCH TRIGGER */}
+<div className="search-trigger-container">
+  <button
+    className="search-trigger"
+    onClick={() => setShowSearch(true)}
+  >
+    <span>⌕</span>
+    Search Rooms
+  </button>
+</div>
 
-        <div className="search-container">
-
-          <div className="search-field">
-            <label>Location</label>
-            <input
-                type="text"
-                placeholder="Enter estate or neighbourhood"
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-              />
+{/* SEARCH MODAL */}
+{showSearch && (
+    <div
+      className="search-overlay"
+      onClick={() => setShowSearch(false)}
+    >
+      <div
+        className="search-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="search-modal-header">
+          <div>
+            <span className="search-eyebrow">FIND YOUR SPACE</span>
+            <h2>Find your next home.</h2>
+            <p>Choose your preferences to discover available rooms.</p>
           </div>
 
-          <div className="search-field">
-            <label>Minimum Price</label>
-           <input
-                type="number"
-                placeholder="e.g. 3000"
-                value={minPrice}
-                onChange={(event) => setMinPrice(event.target.value)}
-              />
-          </div>
+          <button
+            className="search-close"
+            onClick={() => setShowSearch(false)}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="search-fields">
 
           <div className="search-field">
-            <label>Maximum Price</label>
+            <label>LOCATION / ESTATE</label>
             <input
-              type="number"
-              placeholder="e.g. 10000"
-              value={maxPrice}
-              onChange={(event) => setMaxPrice(event.target.value)}
+              type="text"
+              placeholder="e.g. Kisumu, Milimani..."
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
             />
           </div>
 
           <div className="search-field">
-            <label>Room Type</label>
-            <select
+            <label>ROOM TYPE</label>
+            <input
+              type="text"
+              placeholder="e.g. Bedsitter, Single..."
               value={roomType}
-              onChange={(event) => setRoomType(event.target.value)}
-            >
-              <option value="">All room types</option>
-              <option value="single">Single Room</option>
-              <option value="bedsitter">Bedsitter</option>
-              <option value="one-bedroom">One Bedroom</option>
-              <option value="shared">Shared Room</option>
-            </select>
+              onChange={(e) => setRoomType(e.target.value)}
+            />
           </div>
 
-        <button
-        className="search-btn"
-        onClick={() => setSearchSubmitted(true)}
-        >
-        Search
-        </button>
+          <div className="search-price-fields">
+            <div className="search-field">
+              <label>MINIMUM PRICE (KSH)</label>
+              <input
+                type="number"
+                placeholder="Minimum"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+              />
+            </div>
+
+            <div className="search-field">
+              <label>MAXIMUM PRICE (KSH)</label>
+              <input
+                type="number"
+                placeholder="Maximum"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+              />
+            </div>
+          </div>
 
         </div>
+
+        <div className="search-modal-actions">
+          <button
+            className="search-reset"
+            onClick={() => {
+              setLocation("");
+              setRoomType("");
+              setMinPrice("");
+              setMaxPrice("");
+            }}
+          >
+            Clear filters
+          </button>
+
+          <button
+            className="search-submit"
+            onClick={() => setShowSearch(false)}
+          >
+            Search Rooms →
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
+        
 
       </section>
 

@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  savePropertyImages,
+  getPropertyImages
+} from '../data/imageStorage';
 
 function LandlordRegistration() {
   const navigate = useNavigate();
+
   const [landlord, setLandlord] = useState({
     fullName: '',
     email: '',
-    phone: '',
-    password: ''
+    phone: ''
   });
 
   const [property, setProperty] = useState({
@@ -21,263 +25,457 @@ function LandlordRegistration() {
 
   const [images, setImages] = useState([]);
   const [previews, setPreviews] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    return () => {
+      previews.forEach((preview) => URL.revokeObjectURL(preview));
+    };
+  }, [previews]);
 
   function handleLandlordChange(e) {
     const { name, value } = e.target;
 
-    setLandlord({
-      ...landlord,
+    setLandlord((previous) => ({
+      ...previous,
       [name]: value
-    });
+    }));
   }
 
   function handlePropertyChange(e) {
     const { name, value } = e.target;
 
-    setProperty({
-      ...property,
+    setProperty((previous) => ({
+      ...previous,
       [name]: value
-    });
+    }));
   }
 
   function handleImageChange(e) {
-  const selectedImages = Array.from(e.target.files);
+    const selectedImages = Array.from(e.target.files || []);
 
-  const validImages = selectedImages.filter((file) =>
-    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
-  );
+    if (!selectedImages.length) return;
 
-  if (validImages.length !== selectedImages.length) {
-    alert('Only JPG, PNG and WebP images are allowed.');
-  }
+    const validTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
 
-  const combinedImages = [...images, ...validImages];
+    const invalidImages = selectedImages.filter(
+      (file) => !validTypes.includes(file.type)
+    );
 
-  if (combinedImages.length > 5) {
-    alert('You can upload a maximum of 5 photographs.');
+    if (invalidImages.length) {
+      setError('Only JPG, PNG and WebP photographs are allowed.');
+      e.target.value = '';
+      return;
+    }
+
+    const oversizedImages = selectedImages.filter(
+      (file) => file.size > 5 * 1024 * 1024
+    );
+
+    if (oversizedImages.length) {
+      setError('Each photograph must be 5MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+
+    const combinedImages = [...images, ...selectedImages];
+
+    if (combinedImages.length > 5) {
+      setError('You can upload a maximum of 5 photographs.');
+      e.target.value = '';
+      return;
+    }
+
+    const newPreviews = selectedImages.map((file) =>
+      URL.createObjectURL(file)
+    );
+
+    setImages(combinedImages);
+    setPreviews((previous) => [...previous, ...newPreviews]);
+
+    setError('');
     e.target.value = '';
-    return;
   }
 
-  if (validImages.some((file) => file.size > 5 * 1024 * 1024)) {
-    alert('Each photograph must be 5MB or smaller.');
-    e.target.value = '';
-    return;
-  }
-
-  setImages(combinedImages);
-
-  const newPreviews = validImages.map((file) =>
-    URL.createObjectURL(file)
-  );
-
-  setPreviews((previousPreviews) => [
-    ...previousPreviews,
-    ...newPreviews
-  ]);
-
-  e.target.value = '';
-}
   function removeImage(index) {
     URL.revokeObjectURL(previews[index]);
 
-    setImages((previousImages) =>
-        previousImages.filter((_, i) => i !== index)
+    setImages((previous) =>
+      previous.filter((_, imageIndex) => imageIndex !== index)
     );
 
-    setPreviews((previousPreviews) =>
-        previousPreviews.filter((_, i) => i !== index)
+    setPreviews((previous) =>
+      previous.filter((_, imageIndex) => imageIndex !== index)
     );
-    }
-function handleSubmit(e) {
-  e.preventDefault();
-
-  if (images.length === 0) {
-    alert('Please upload at least one property photograph.');
-    return;
   }
 
-  const submission = {
-    id: Date.now(),
+  async function handleSubmit(e) {
+    e.preventDefault();
 
-    landlord: {
-      fullName: landlord.fullName,
-      email: landlord.email,
-      phone: landlord.phone
-    },
+    if (isSubmitting) return;
 
-    property: {
-      ...property,
-      price: Number(property.price),
-      availableRooms: Number(property.availableRooms)
-    },
+    setError('');
 
-    imageNames: images.map((image) => image.name),
+    if (!landlord.fullName.trim() ||
+        !landlord.email.trim() ||
+        !landlord.phone.trim()) {
+      setError('Please complete all landlord details.');
+      return;
+    }
 
-    landlordStatus: 'Pending Verification',
-    propertyStatus: 'Pending Verification',
+    if (!property.title.trim() ||
+        !property.location.trim() ||
+        !property.description.trim() ||
+        !property.roomType) {
+      setError('Please complete all property details.');
+      return;
+    }
 
-    submittedAt: new Date().toISOString()
-  };
+    if (Number(property.price) <= 0) {
+      setError('Please enter a valid monthly rental price.');
+      return;
+    }
 
-  const existingSubmissions = JSON.parse(
-    localStorage.getItem('landlordSubmissions') || '[]'
-  );
+    if (!Number.isInteger(Number(property.availableRooms)) ||
+        Number(property.availableRooms) < 1) {
+      setError('Available rooms must be at least 1.');
+      return;
+    }
 
-  existingSubmissions.push(submission);
+    if (images.length === 0) {
+      setError('Please upload at least one property photograph.');
+      return;
+    }
 
-  localStorage.setItem(
-    'landlordSubmissions',
-    JSON.stringify(existingSubmissions)
-  );
+    setIsSubmitting(true);
 
-  alert('Registration submitted successfully! Await admin verification.');
+    const submission = {
+      id: Date.now(),
 
-  navigate('/');
-}
+      landlord: {
+        fullName: landlord.fullName.trim(),
+        email: landlord.email.trim().toLowerCase(),
+        phone: landlord.phone.trim()
+      },
+
+      property: {
+        ...property,
+        title: property.title.trim(),
+        location: property.location.trim(),
+        description: property.description.trim(),
+        price: Number(property.price),
+        availableRooms: Number(property.availableRooms)
+      },
+
+      imageNames: images.map((image) => image.name),
+
+      landlordStatus: 'Pending Verification',
+      propertyStatus: 'Pending Verification',
+
+      submittedAt: new Date().toISOString()
+    };
+
+    try {
+      // Step 1: Save photographs to IndexedDB.
+      await savePropertyImages(submission.id, images);
+
+      // Step 2: Confirm that the photographs were saved.
+      const savedImages = await getPropertyImages(submission.id);
+
+      if (!savedImages || savedImages.length !== images.length) {
+        throw new Error('Photograph storage verification failed.');
+      }
+
+      // Step 3: Save property information.
+      const existingSubmissions = JSON.parse(
+        localStorage.getItem('landlordSubmissions') || '[]'
+      );
+
+      existingSubmissions.push(submission);
+
+      localStorage.setItem(
+        'landlordSubmissions',
+        JSON.stringify(existingSubmissions)
+      );
+
+      alert(
+        'Your registration has been submitted successfully! ' +
+        'Your landlord details and property are awaiting admin verification.'
+      );
+
+      navigate('/');
+
+    } catch (error) {
+      console.error('Landlord registration error:', error);
+
+      setError(
+        'We could not save your registration. Please try again. ' +
+        'Your information has not been submitted successfully.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="registration-page">
-      <h1>Become a House Hunt Landlord</h1>
 
-      <p>
-        Register your account and submit your first property
-        for verification.
-      </p>
+      <div className="registration-header">
+        <p className="landlord-eyebrow">YOUR PROPERTY. THE RIGHT AUDIENCE.</p>
 
-      <form onSubmit={handleSubmit}>
-        <h2>Landlord Details</h2>
+        <h1>Good Tenants Start Here.</h1>
 
-        <input
-          type="text"
-          name="fullName"
-          placeholder="Full Name"
-          value={landlord.fullName}
-          onChange={handleLandlordChange}
-          required
-        />
+        <p className="landlord-intro">
+          Put your property in front of students actively searching for a place
+          to call home. Join the House Hunt landlord network and connect with
+          your next tenants.
+        </p>
+      </div>
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email Address"
-          value={landlord.email}
-          onChange={handleLandlordChange}
-          required
-        />
+      <form onSubmit={handleSubmit} className="registration-form">
 
-        <input
-          type="tel"
-          name="phone"
-          placeholder="Phone Number"
-          value={landlord.phone}
-          onChange={handleLandlordChange}
-          required
-        />
+        <section className="registration-section">
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Create Password"
-          value={landlord.password}
-          onChange={handleLandlordChange}
-          required
-        />
+          <h2>Landlord Information</h2>
 
-        <h2>First Property Details</h2>
+          <p>
+            Tell us who owns or manages this property.
+          </p>
 
-        <input
-          type="text"
-          name="title"
-          placeholder="Property Title"
-          value={property.title}
-          onChange={handlePropertyChange}
-          required
-        />
+          <label htmlFor="fullName">Full Name</label>
 
-        <input
-          type="text"
-          name="location"
-          placeholder="Property Location"
-          value={property.location}
-          onChange={handlePropertyChange}
-          required
-        />
+          <input
+            id="fullName"
+            type="text"
+            name="fullName"
+            placeholder="Enter your full name"
+            value={landlord.fullName}
+            onChange={handleLandlordChange}
+            autoComplete="name"
+            required
+          />
 
-        <input
-          type="number"
-          name="price"
-          placeholder="Monthly Rent (KSh)"
-          value={property.price}
-          onChange={handlePropertyChange}
-          required
-        />
+          <label htmlFor="email">Email Address</label>
 
-        <select
-          name="roomType"
-          value={property.roomType}
-          onChange={handlePropertyChange}
-          required
-        >
-          <option value="">Select Room Type</option>
-          <option value="Bedsitter">Bedsitter</option>
-          <option value="Single Room">Single Room</option>
-          <option value="One Bedroom">One Bedroom</option>
-          <option value="Two Bedroom">Two Bedroom</option>
-          <option value="Shared Room">Shared Room</option>
-        </select>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="Enter your email address"
+            value={landlord.email}
+            onChange={handleLandlordChange}
+            autoComplete="email"
+            required
+          />
 
-        <input
-          type="number"
-          name="availableRooms"
-          placeholder="Number of Available Rooms"
-          value={property.availableRooms}
-          onChange={handlePropertyChange}
-          min="1"
-          required
-        />
+          <label htmlFor="phone">Phone Number</label>
 
-        <textarea
-          name="description"
-          placeholder="Describe your property..."
-          value={property.description}
-          onChange={handlePropertyChange}
-          required
-        />
+          <input
+            id="phone"
+            type="tel"
+            name="phone"
+            placeholder="e.g. 0712345678"
+            value={landlord.phone}
+            onChange={handleLandlordChange}
+            autoComplete="tel"
+            required
+          />
 
-        <h2>Property Photographs</h2>
+        </section>
 
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          onChange={handleImageChange}
-        />
+        <section className="registration-section">
 
-        <div className="image-previews">
+          <h2>First Property Details</h2>
+
+          <p>
+            Provide accurate information about the accommodation.
+          </p>
+
+          <label htmlFor="title">Property Name</label>
+
+          <input
+            id="title"
+            type="text"
+            name="title"
+            placeholder="e.g. Sunrise Apartments"
+            value={property.title}
+            onChange={handlePropertyChange}
+            required
+          />
+
+          <label htmlFor="location">Property Location</label>
+
+          <input
+            id="location"
+            type="text"
+            name="location"
+            placeholder="e.g. Milimani, Kisumu"
+            value={property.location}
+            onChange={handlePropertyChange}
+            required
+          />
+
+          <label htmlFor="price">Monthly Rent (KSh)</label>
+
+          <input
+            id="price"
+            type="number"
+            name="price"
+            placeholder="Enter monthly rent"
+            min="1"
+            value={property.price}
+            onChange={handlePropertyChange}
+            required
+          />
+
+          <label htmlFor="roomType">Accommodation Type</label>
+
+          <select
+            id="roomType"
+            name="roomType"
+            value={property.roomType}
+            onChange={handlePropertyChange}
+            required
+          >
+            <option value="">Select accommodation type</option>
+            <option value="Bedsitter">Bedsitter</option>
+            <option value="Single Room">Single Room</option>
+            <option value="One Bedroom">One Bedroom</option>
+            <option value="Two Bedroom">Two Bedroom</option>
+            <option value="Shared Room">Shared Room</option>
+          </select>
+
+          <label htmlFor="availableRooms">
+            Available Rooms
+          </label>
+
+          <input
+            id="availableRooms"
+            type="number"
+            name="availableRooms"
+            placeholder="Number of available rooms"
+            min="1"
+            step="1"
+            value={property.availableRooms}
+            onChange={handlePropertyChange}
+            required
+          />
+
+          <label htmlFor="description">Property Description</label>
+
+          <textarea
+            id="description"
+            name="description"
+            placeholder="Describe the property, facilities, security and nearby amenities..."
+            value={property.description}
+            onChange={handlePropertyChange}
+            rows="5"
+            required
+          />
+
+        </section>
+
+        <section className="registration-section">
+
+          <h2>Property Photographs</h2>
+
+          <p>
+            Upload up to five clear photographs of the actual property.
+          </p>
+
+          <div className="upload-area">
+
+            <input
+              id="propertyImages"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={handleImageChange}
+              disabled={images.length >= 5 || isSubmitting}
+            />
+
+            <label htmlFor="propertyImages">
+              {images.length >= 5
+                ? 'Maximum photographs selected'
+                : 'Choose Property Photographs'}
+            </label>
+
+            <small>
+              JPG, PNG or WebP. Maximum 5MB per photograph.
+            </small>
+
+          </div>
+
+          <div className="image-previews">
+
             {previews.map((preview, index) => (
-                <div className="image-preview-item" key={index}>
+
+              <div
+                className="image-preview-item"
+                key={`${preview}-${index}`}
+              >
+
                 <img
-                    src={preview}
-                    alt={`Property preview ${index + 1}`}
+                  src={preview}
+                  alt={`Property photograph ${index + 1}`}
                 />
 
                 <button
-                    type="button"
-                    className="remove-image-btn"
-                    onClick={() => removeImage(index)}
+                  type="button"
+                  className="remove-image-btn"
+                  onClick={() => removeImage(index)}
+                  disabled={isSubmitting}
+                  aria-label={`Remove photograph ${index + 1}`}
                 >
-                    ×
+                  ×
                 </button>
-                </div>
+
+              </div>
+
             ))}
+
+          </div>
+
+          <p className="image-count">
+            {images.length} of 5 photographs selected
+          </p>
+
+        </section>
+
+        {error && (
+          <div className="registration-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        <div className="verification-notice">
+          <h3>What happens next?</h3>
+
+          <p>
+            Our administration team will review your landlord
+            information and verify that the property exists.
+            Your property will only become visible to students
+            after both verification stages are approved.
+          </p>
         </div>
 
-        <p>{images.length} photograph(s) selected.</p>
-
-        <button type="submit">
-          Submit for Verification
+        <button
+          type="submit"
+          className="registration-submit-btn"
+          disabled={isSubmitting}
+        >
+          {isSubmitting
+            ? 'Submitting Registration...'
+            : 'Submit for Verification'}
         </button>
+
       </form>
+
     </div>
   );
 }

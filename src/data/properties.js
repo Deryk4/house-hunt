@@ -50,3 +50,27 @@ export function getProperties() {
 
   return initialProperties;
 }
+export function getApprovedProperties() {
+  const submissions = JSON.parse(
+    localStorage.getItem('landlordSubmissions') || '[]'
+  );
+
+  return submissions
+    .filter((submission) =>
+      submission.landlordStatus === 'Approved' &&
+      submission.propertyStatus === 'Approved'
+    )
+    .map((submission) => ({
+      id: submission.id,
+      title: submission.property.title,
+      location: submission.property.location,
+      price: Number(submission.property.price),
+      roomType: submission.property.roomType,
+      availableRooms: Number(submission.property.availableRooms),
+      description: submission.property.description,
+      landlordName: submission.landlord.fullName,
+      landlordPhone: submission.landlord.phone,
+      landlordEmail: submission.landlord.email,
+      image: null
+    }));
+}
