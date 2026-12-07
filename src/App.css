@@ -1117,6 +1117,7 @@ body {
   left: 0;
   width: 255px;
   height: 100vh;
+  box-sizing: border-box;
   background: #101A2B;
   color: #FFFFFF;
   display: flex;
@@ -1255,8 +1256,10 @@ body {
 
 .admin-workspace {
   margin-left: 255px;
-  min-height: 100vh;
-  background: #F4F6FA;
+  width: calc(100% - 255px);
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .admin-topbar {
@@ -1298,9 +1301,12 @@ body {
 }
 
 .admin-content {
+  width: 100%;
   max-width: 1450px;
-  margin: auto;
+  box-sizing: border-box;
+  margin: 0 auto;
   padding: 38px 45px;
+  min-width: 0;
 }
 
 /* WELCOME */
@@ -1754,5 +1760,389 @@ body {
 
   .admin-action-buttons {
     flex-direction: column;
+  }
+}
+.admin-request-changes {
+  background: #f59e0b;
+  color: #111827;
+  border: 1px solid #f59e0b;
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-request-changes:hover {
+  background: #d97706;
+  border-color: #d97706;
+  transform: translateY(-2px);
+}
+
+.admin-request-changes:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.admin-review-feedback {
+  margin-top: 15px;
+  padding: 15px 18px;
+  background: #fff7ed;
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+}
+
+.admin-review-feedback strong {
+  display: block;
+  color: #92400e;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.admin-review-feedback p {
+  color: #78350f;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.6;
+}
+.status-changes-requested {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+.admin-landlords-list {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-landlord-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.admin-landlord-avatar {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+  background: #ccfbf1;
+  color: #0f766e;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.admin-landlord-details {
+  flex: 1;
+}
+
+.admin-landlord-details h3 {
+  margin: 0 0 6px;
+  color: #111827;
+}
+
+.admin-landlord-details p {
+  margin: 3px 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.admin-landlord-details small {
+  display: block;
+  margin-top: 8px;
+  color: #0f766e;
+}
+
+@media (max-width: 600px) {
+  .admin-landlord-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+/* =================================
+   ADMIN PROPERTY PORTFOLIO
+================================= */
+
+.admin-properties-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 25px;
+}
+
+.admin-property-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-property-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.09);
+}
+
+/* PROPERTY IMAGE */
+
+.admin-property-image {
+  height: 210px;
+  position: relative;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.admin-property-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.admin-property-card:hover .admin-property-image img {
+  transform: scale(1.05);
+}
+
+.admin-property-image .verification-status {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-property-image-placeholder {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #64748b;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.admin-image-count {
+  position: absolute;
+  bottom: 13px;
+  right: 13px;
+  background: rgba(15, 23, 42, 0.8);
+  color: white;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+/* CARD CONTENT */
+
+.admin-property-card-content {
+  padding: 21px;
+}
+
+.admin-property-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-property-card-heading > div:first-child > span {
+  color: #0d9488;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.admin-property-card-heading h3 {
+  color: #111827;
+  font-size: 19px;
+  margin: 7px 0;
+}
+
+.admin-property-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-property-price strong {
+  display: block;
+  color: #0f766e;
+  font-size: 17px;
+}
+
+.admin-property-price small {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.admin-property-location {
+  color: #6b7280;
+  font-size: 13px;
+  margin: 8px 0 20px;
+}
+
+/* PROPERTY FEATURES */
+
+.admin-property-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 15px;
+  gap: 12px;
+}
+
+.admin-property-features span,
+.admin-property-landlord span {
+  display: block;
+  color: #9ca3af;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  margin-bottom: 6px;
+}
+
+.admin-property-features strong {
+  color: #1f2937;
+  font-size: 13px;
+}
+
+/* LANDLORD INFORMATION */
+
+.admin-property-landlord {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 19px;
+  padding-top: 17px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.admin-property-landlord-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.admin-property-landlord strong {
+  display: block;
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.admin-property-landlord small {
+  display: block;
+  color: #9ca3af;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .admin-properties-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .admin-property-card-heading {
+    flex-direction: column;
+  }
+
+  .admin-property-price {
+    text-align: left;
+  }
+
+  .admin-property-image {
+    height: 180px;
+  }
+}
+.admin-properties-grid {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  box-sizing: border-box;
+}
+
+.admin-property-card {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-property-card-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-property-card-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+/* FIX ADMIN SIDEBAR OVERLAP */
+
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 255px;
+  height: 100vh;
+  box-sizing: border-box;
+  z-index: 100;
+}
+
+.admin-workspace {
+  position: relative;
+  margin-left: 255px;
+  width: calc(100% - 255px);
+  min-width: 0;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+.admin-content {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-properties-grid {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-property-card {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 750px) {
+  .admin-sidebar {
+    width: 75px;
+  }
+
+  .admin-workspace {
+    margin-left: 75px;
+    width: calc(100% - 75px);
+  }
+
+  .admin-properties-grid {
+    grid-template-columns: 1fr;
   }
 }
